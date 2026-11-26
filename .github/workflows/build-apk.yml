@@ -19,8 +19,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build the APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build the APK (retries if a download server is busy)
+        run: |
+          for i in 1 2 3; do
+            gradle assembleDebug --no-daemon && exit 0
+            echo "Build attempt $i failed, retrying in 60 seconds..."
+            sleep 60
+          done
+          exit 1
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk RealtyCRM.apk
