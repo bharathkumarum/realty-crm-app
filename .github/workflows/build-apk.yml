@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,3 +38,11 @@ jobs:
         with:
           name: RealtyCRM-APK
           path: RealtyCRM.apk
+
+      - name: Publish direct download link
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest RealtyCRM.apk --title "Realty CRM app" --notes "Tap RealtyCRM.apk below to download, then open it on your Android phone to install."
