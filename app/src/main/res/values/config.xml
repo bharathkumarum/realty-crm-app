@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============ EDIT THESE 2 LINES BEFORE BUILDING ============ -->
+
+    <!-- Your company / app name (shown under the icon on the phone) -->
+    <string name="app_name">Realty CRM</string>
+
+    <!-- Paste your Web app URL between the tags. It ends with /exec
+         Example: https://script.google.com/macros/s/AKfy....../exec
+         If you leave it empty, the app will ask for the URL on first open. -->
+    <string name="app_url"></string>
+
+    <!-- ============================================================ -->
+</resources>
