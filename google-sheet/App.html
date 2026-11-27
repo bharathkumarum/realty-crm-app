@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title><?= appName ?></title>
+<style>
+:root{
+  --brand:#1f4e79; --brand2:#2a6cb0; --brandSoft:#e8f0fa;
+  --bg:#f2f4f8; --card:#fff; --text:#18212d; --muted:#6b7686; --line:#e4e8ef;
+  --hot:#e5484d; --hotSoft:#fde8e8; --warm:#e08a00; --warmSoft:#fff3dc;
+  --cold:#2f7de1; --coldSoft:#e5f0ff; --ok:#14945a; --okSoft:#e3f6ec;
+  --wa:#1fae55; --radius:16px; --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+#app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:18px;margin:0;font-weight:700;flex:1;letter-spacing:.2px}
+.top .sub{font-size:12px;opacity:.8;font-weight:500}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;
+  display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:20px;height:20px}
+.me{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--brand);font-weight:700;border:0;cursor:pointer}
+
+main{padding:14px 14px 20px}
+.section-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;
+  margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:center}
+.section-title .count{background:var(--line);color:var(--text);border-radius:20px;padding:1px 9px;font-size:12px}
+
+/* Stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);cursor:pointer;
+  border:1px solid var(--line);position:relative;overflow:hidden}
+.tile .n{font-size:28px;font-weight:800;line-height:1.1}
+.tile .l{font-size:13px;color:var(--muted);font-weight:600}
+.tile::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;opacity:.12;background:currentColor}
+.tile.red{color:var(--hot)} .tile.orange{color:var(--warm)} .tile.blue{color:var(--cold)} .tile.green{color:var(--ok)}
+.tile .l{color:var(--muted)}
+.hello{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.hello b{font-size:18px} .hello div{opacity:.9;font-size:13px;margin-top:2px}
+
+/* Cards */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:14px;margin-bottom:10px}
+.cust{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.avatar{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;
+  background:var(--brandSoft);color:var(--brand)}
+.avatar.Hot{background:var(--hotSoft);color:var(--hot)} .avatar.Warm{background:var(--warmSoft);color:var(--warm)}
+.avatar.Cold{background:var(--coldSoft);color:var(--cold)}
+.grow{flex:1;min-width:0}
+.name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;background:#eef1f5;color:#3c4757;white-space:nowrap}
+.chip.Hot{background:var(--hotSoft);color:var(--hot)} .chip.Warm{background:var(--warmSoft);color:var(--warm)}
+.chip.Cold{background:var(--coldSoft);color:var(--cold)} .chip.type{background:var(--brandSoft);color:var(--brand)}
+.chip.ok{background:var(--okSoft);color:var(--ok)} .chip.label{background:#f1ecff;color:#6941c6}
+.fu{margin-top:8px;font-size:13px;font-weight:600;padding:6px 10px;border-radius:10px;background:#f4f6f9;display:flex;gap:6px;align-items:center}
+.fu.over{background:var(--hotSoft);color:var(--hot)} .fu.today{background:var(--warmSoft);color:#a86400}
+.quick{display:flex;gap:6px;flex:none}
+.qbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer}
+.qbtn svg{width:19px;height:19px}
+.qbtn.call{color:var(--brand)} .qbtn.wa{color:var(--wa)}
+
+/* Search + filters */
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px}
+.search svg{width:18px;height:18px;color:var(--muted)}
+.search input{border:0;outline:0;padding:12px 0;flex:1;background:transparent}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fchip{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.fchip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Date strip */
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:58px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 0;text-align:center;cursor:pointer}
+.day .w{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.day .d{font-size:19px;font-weight:800}
+.day .dot{height:6px;margin-top:2px;display:flex;justify-content:center;gap:2px}
+.day .dot i{width:6px;height:6px;border-radius:50%;background:var(--warm)}
+.day.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.day.on .w{color:#cfe0f5} .day.wide{width:auto;padding:8px 14px;display:grid;place-items:center;font-weight:700;font-size:13px}
+
+/* Visit card */
+.visit{display:flex;gap:12px}
+.vtime{flex:none;width:62px;text-align:center;border-radius:12px;background:var(--brandSoft);color:var(--brand);padding:8px 2px}
+.vtime b{display:block;font-size:16px} .vtime span{font-size:11px;font-weight:700}
+.vstatus{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px}
+.vs-Scheduled{background:var(--coldSoft);color:var(--cold)} .vs-Done{background:var(--okSoft);color:var(--ok)}
+.vs-Cancelled,.vs-No.Show,.vs-NoShow{background:var(--hotSoft);color:var(--hot)} .vs-Rescheduled{background:var(--warmSoft);color:var(--warm)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.abtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.abtn svg{width:15px;height:15px}
+.abtn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.abtn.green{background:var(--ok);border-color:var(--ok);color:#fff}
+.abtn.wa{color:var(--wa)} .abtn.danger{color:var(--hot)}
+
+/* Call rows */
+.callrow{display:flex;gap:12px;align-items:center;cursor:pointer}
+.cicon{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.cicon svg{width:18px;height:18px}
+.c-Incoming{background:var(--okSoft);color:var(--ok)} .c-Outgoing{background:var(--coldSoft);color:var(--cold)}
+.c-Missed{background:var(--hotSoft);color:var(--hot)}
+
+/* Bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .wrap{display:flex;width:100%;max-width:680px}
+nav.bottom button{flex:1;min-width:0;border:0;background:none;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;position:relative}
+nav.bottom button svg{width:23px;height:23px}
+nav.bottom button.on{color:var(--brand)}
+nav.bottom .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--hot);color:#fff;font-size:10px;font-weight:700;
+  border-radius:10px;padding:0 5px;min-width:16px;line-height:16px}
+.fab{position:fixed;right:max(18px,calc(50% - 322px));bottom:calc(88px + env(safe-area-inset-bottom));z-index:25;width:58px;height:58px;border-radius:18px;
+  background:var(--brand);color:#fff;border:0;box-shadow:0 8px 20px rgba(31,78,121,.35);display:grid;place-items:center;cursor:pointer}
+.fab svg{width:26px;height:26px}
+
+/* Full screen sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet .top{background:#fff;color:var(--text);border-bottom:1px solid var(--line)}
+.sheet .top .iconbtn{background:#f1f3f7;color:var(--text)}
+.sheet .body{max-width:680px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
+
+/* Forms */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 2px 6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;outline:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 3px var(--brandSoft)}
+.field textarea{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:#e9edf3;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 4px;font-weight:700;font-size:14px;cursor:pointer;color:#475467}
+.seg button.on{background:#fff;box-shadow:var(--shadow);color:var(--brand)}
+.seg button.on.Hot{color:var(--hot)} .seg button.on.Warm{color:var(--warm)} .seg button.on.Cold{color:var(--cold)}
+.seg button.on.Missed{color:var(--hot)} .seg button.on.Incoming{color:var(--ok)}
+.pickchips{display:flex;flex-wrap:wrap;gap:7px}
+.pick{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.pick.on{background:#6941c6;border-color:#6941c6;color:#fff}
+.addlabel{display:flex;gap:8px;margin-top:8px}
+.addlabel input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:0}
+.btn{width:100%;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.light{background:#fff;color:var(--brand);border:1px solid var(--line)}
+.btn.danger{background:#fff;color:var(--hot);border:1px solid var(--hotSoft)}
+.btn + .btn{margin-top:10px}
+
+/* Detail */
+.dhead{display:flex;gap:14px;align-items:center}
+.dhead .avatar{width:58px;height:58px;font-size:20px}
+.dhead .name{font-size:20px;white-space:normal}
+.bigactions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.bigactions button,.bigactions a{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 0;display:flex;flex-direction:column;
+  align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer}
+.bigactions svg{width:22px;height:22px}
+.bigactions .call{color:var(--brand)} .bigactions .wa{color:var(--wa)} .bigactions .visit{color:#7a4cd9} .bigactions .log{color:var(--warm)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:8px 10px;font-size:14px}
+.kv div:nth-child(odd){color:var(--muted);font-weight:600}
+.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cardhead b{font-size:15px}
+.link{color:var(--brand2);font-weight:700;font-size:13px;cursor:pointer;background:none;border:0;padding:0}
+.notes{white-space:pre-wrap;font-size:14px;line-height:1.5;max-height:280px;overflow:auto;background:#f7f8fb;border-radius:12px;padding:10px;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.listline{padding:10px 0;border-top:1px solid var(--line)}
+.listline:first-of-type{border-top:0}
+
+/* Team */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.metric{background:#f6f8fb;border-radius:12px;padding:9px;text-align:center}
+.metric b{display:block;font-size:19px} .metric span{font-size:11px;color:var(--muted);font-weight:600}
+.metric.red b{color:var(--hot)} .metric.green b{color:var(--ok)}
+
+/* Login */
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px;max-width:440px;margin:0 auto}
+.logo{width:72px;height:72px;border-radius:22px;background:var(--brand);color:#fff;display:grid;place-items:center;margin-bottom:18px}
+.logo svg{width:38px;height:38px}
+.login h2{margin:0 0 4px;font-size:26px} .login p{color:var(--muted);margin:0 0 26px}
+
+/* Toast + loader */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:#1d2939;color:#fff;
+  padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:90vw;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+#toast.err{background:var(--hot)}
+#loader{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;overflow:hidden}
+#loader::after{content:"";position:absolute;height:100%;width:40%;background:#7fb2ee;animation:load 1s infinite ease-in-out}
+@keyframes load{from{left:-40%}to{left:100%}}
+.dlg{position:fixed;inset:0;z-index:200;background:rgba(16,24,40,.45);display:grid;place-items:center;padding:20px}
+.dlgbox{background:#fff;border-radius:18px;padding:20px;width:min(92vw,400px);box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.dlgbox .btn{margin:0}
+.row2 .btn,.row2 .btn + .btn{margin:0}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--brand2);font-weight:700;margin:5px 2px 0}
+.fsec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 2px;margin-bottom:12px}
+.fsec-h{font-weight:800;font-size:15px;margin-bottom:12px;color:var(--brand)}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -14px 10px;padding:0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:10px 10px 9px;font-weight:700;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button span{font-size:12px;background:#e9edf3;border-radius:10px;padding:1px 7px;margin-left:3px;color:#475467}
+.tabs button.on{color:var(--brand);border-bottom-color:var(--brand)}
+.tabs button.on span{background:var(--brand);color:#fff}
+.pdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hot);margin-right:6px;vertical-align:middle}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:20px;line-height:1.2} .kpi b small{font-size:13px;color:var(--muted)}
+.kpi span{font-size:11px;color:var(--muted);font-weight:700}
+.kpi.red b{color:var(--hot)} .kpi.green b{color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.bar i{display:block;width:100%;max-width:22px;background:var(--brand2);border-radius:5px 5px 0 0;min-height:2px}
+.bar span{font-size:9px;color:var(--muted);margin-top:3px}
+.prop{display:flex;gap:12px;cursor:pointer}
+.pthumb{flex:none;border-radius:12px;overflow:hidden;background:var(--brandSoft);color:var(--brand);display:grid;place-items:center}
+.pthumb img{width:100%;height:100%;object-fit:cover}
+.pthumb svg{width:40%;height:40%}
+.price{font-weight:800;font-size:17px;color:var(--brand)}
+.ps-Available{background:var(--okSoft);color:var(--ok)} .ps-OnHold{background:var(--warmSoft);color:var(--warm)}
+.ps-Sold,.ps-Rented{background:#e9edf3;color:#475467} .ps-Withdrawn{background:var(--hotSoft);color:var(--hot)}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gimg{position:relative;flex:none;width:86%;height:230px;border-radius:16px;overflow:hidden;scroll-snap-align:center;background:#dfe5ee}
+.gimg img{width:100%;height:100%;object-fit:cover}
+.gdel{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
+.gempty{flex:1;height:160px;border-radius:16px;background:var(--brandSoft);color:var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700}
+.gempty svg{width:42px;height:42px}
+.score{flex:none;background:var(--okSoft);color:var(--ok);font-weight:800;font-size:12px;border-radius:20px;padding:3px 8px}
+.bigactions button[disabled]{opacity:.4}
+.spin{display:grid;place-items:center;min-height:60vh;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheets"></div>
+<div id="toast" class="hidden"></div>
+<div id="loader" class="hidden"></div>
+
+<script>
+/* ======================= ICONS ======================= */
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 010 8M22 21c0-3-2-5-5-5.7"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>',
+  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.5-.3z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  inc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M7 9v8h8"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+  miss:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l6 6 4-4 8 8"/><path d="M3 13V8h5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg>',
+  building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 10h1M14 10h1M9 14h1M14 14h1M10 21v-3h4v3"/></svg>'
+};
+
+/* ======================= STATE ======================= */
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const USE_MOCK = (typeof google === 'undefined' || !google.script) && window.MOCK;
+const PRESET_KEY = '<?!= presetKey ?>';          // set by the Android app
+const IS_APP = /RealtyCRMApp/.test(navigator.userAgent);
+let KEY = PRESET_KEY || lsGet('crm_key');
+let D = null;
+let TAB = 'home';
+const UI = { q: '', filter: 'all', label: '', day: 'upcoming', callFilter: 'all' };
+let SHEETS = [];
+let pendingCallLog = null;
+
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return window['_ls_'+k] || null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){ window['_ls_'+k]=v; } }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){ delete window['_ls_'+k]; } }
+
+/* ======================= SERVER ======================= */
+function api(fn, ...args){
+  return new Promise((resolve, reject) => {
+    loader(true);
+    const ok = r => { loader(false); resolve(r); };
+    const bad = e => {
+      loader(false);
+      const msg = (e && e.message) || String(e);
+      toast(msg.replace(/^Exception:\s*/,''), true);
+      if (/Wrong key/i.test(msg)) logout(true);
+      reject(e);
+    };
+    if (USE_MOCK) return window.MOCK.run(fn, [KEY, ...args]).then(ok, bad);
+    google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[fn](KEY, ...args);
+  });
+}
+
+async function load(silent){
+  if (!silent && !D) document.getElementById('app').innerHTML = '<div class="spin">Loading…</div>';
+  try { D = await api('api_getData'); render(); refreshSheets(); }
+  catch(e){ if (!D) renderLogin(); }
+}
+
+/* ======================= UTIL ======================= */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, err){
+  const t = $('#toast'); t.textContent = msg; t.className = err ? 'err' : '';
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'hidden', err ? 4500 : 2200);
+}
+function loader(on){ $('#loader').classList.toggle('hidden', !on); }
+function initials(n){ return String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function parseYMD(s){ const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(s, n){ const d = parseYMD(s); d.setDate(d.getDate()+n); return ymd(d); }
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDay(s){
+  if (!s) return '';
+  if (s === D.today) return 'Today';
+  if (s === addDays(D.today, 1)) return 'Tomorrow';
+  if (s === addDays(D.today, -1)) return 'Yesterday';
+  const d = parseYMD(s); return WD[d.getDay()] + ', ' + d.getDate() + ' ' + MN[d.getMonth()];
+}
+function fmtStamp(s){
+  if (!s) return '';
+  const d = new Date(String(s).replace(' ', 'T')); if (isNaN(d)) return String(s);
+  const day = fmtDay(ymd(d));
+  let h = d.getHours(), m = String(d.getMinutes()).padStart(2,'0'), ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12; return day + ', ' + h + ':' + m + ' ' + ap;
+}
+function fmtDur(sec){ sec = Number(sec)||0; if (!sec) return '—'; const m = Math.floor(sec/60), s = sec%60; return m ? m+'m '+String(s).padStart(2,'0')+'s' : s+'s'; }
+function inr(n){ n = Number(n)||0; const r = x => String(Math.round(x * 100) / 100); if (n >= 1e7) return r(n/1e7) + ' Cr'; if (n >= 1e5) return r(n/1e5) + ' L'; return n.toLocaleString('en-IN'); }
+function phoneOf(c){ return String(c['Phone']||c['Customer Phone']||'').replace(/\D/g,'').slice(-10); }
+function fmtPhone(p){ p = String(p||''); return p.length === 10 ? p.slice(0,5)+' '+p.slice(5) : p; }
+function labelsOf(c){ return String(c['Labels']||'').split(',').map(s=>s.trim()).filter(Boolean); }
+function custById(id){ return D.customers.find(c => c['Customer ID'] === id); }
+function isAdmin(){ return D && D.me.role === 'admin'; }
+function timeVal(t){ const m = String(t||'').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i); if(!m) return 0; let h=+m[1]; const ap=(m[3]||'').toUpperCase(); if(ap==='PM'&&h<12)h+=12; if(ap==='AM'&&h===12)h=0; return h*60+(+m[2]); }
+function fuState(c){ const f = c['Next Follow-up']; if (!f) return ''; if (f < D.today) return 'over'; if (f === D.today) return 'today'; return 'later'; }
+function msgDay(s){ return s === D.today ? 'today' : s === addDays(D.today,1) ? 'tomorrow' : 'on ' + fmtDay(s); }
+function telLink(p){ return 'tel:+91' + p; }
+function waLink(p, text){ return 'https://wa.me/91' + p + (text ? '?text=' + encodeURIComponent(text) : ''); }
+function mapLink(v){ return v['Google Maps Link'] || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v['Property / Location']||'')); }
+
+function askConfirm(msg, okText, danger){
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'dlg';
+    d.innerHTML = `<div class="dlgbox"><div style="font-weight:600;font-size:16px;margin-bottom:18px">${esc(msg)}</div>
+      <div style="display:flex;gap:8px"><button class="btn light" data-v="0">Cancel</button>
+      <button class="btn" data-v="1" style="${danger?'background:var(--hot)':''}">${esc(okText||'OK')}</button></div></div>`;
+    d.onclick = e => { const b = e.target.closest('button'); if (b || e.target === d) { d.remove(); res(!!b && b.dataset.v === '1'); } };
+    document.body.appendChild(d);
+  });
+}
+
+/* ======================= LOGIN ======================= */
+function renderLogin(){
+  document.getElementById('app').innerHTML = `
+  <div class="login">
+    <div class="logo">${I.building}</div>
+    <h2><?= appName ?></h2>
+    <p>Enter the login key your admin gave you.</p>
+    <div class="field"><label>Login key</label><input id="key" type="password" autocomplete="current-password" placeholder="Your key"></div>
+    <button class="btn" id="loginBtn">Login</button>
+  </div>`;
+  const go = async () => {
+    const k = $('#key').value.trim(); if (!k) return toast('Please enter your key', true);
+    KEY = k;
+    try { const me = await api('api_login'); lsSet('crm_key', k); toast('Welcome ' + me.name); load(); }
+    catch(e){ KEY = null; }
+  };
+  $('#loginBtn').onclick = go;
+  $('#key').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+async function logout(silent){
+  if (IS_APP && !silent) {
+    if (await askConfirm('Open app settings to change the account or call-sync options?', 'Open settings')) window.open('crmapp://settings', '_top');
+    return;
+  }
+  if (!silent && !(await askConfirm('Log out of this phone?', 'Log out'))) return;
+  lsDel('crm_key'); KEY = null; D = null; SHEETS = []; $('#sheets').innerHTML = ''; renderLogin();
+}
+
+/* ======================= SHELL ======================= */
+function render(){
+  if (!D) return;
+  const overdue = D.customers.filter(c => fuState(c) === 'over').length;
+  const tabs = [
+    ['home','Today',I.home], ['customers','Leads',I.users], ['properties','Properties',I.building],
+    ['visits','Visits',I.cal], ['reports','Reports',I.team]
+  ];
+  const body = { home: viewHome, customers: viewCustomers, properties: viewProperties, visits: viewVisits, reports: viewReports }[TAB]();
+  const fab = TAB === 'customers' ? `<button class="fab" onclick="openCustomerForm()" aria-label="Add lead">${I.plus}</button>`
+            : TAB === 'properties' ? `<button class="fab" onclick="openPropertyForm()" aria-label="Add property">${I.plus}</button>`
+            : TAB === 'visits' ? `<button class="fab" onclick="openVisitForm()" aria-label="Add visit">${I.plus}</button>` : '';
+  document.getElementById('app').innerHTML = `
+    <header class="top">
+      <div style="flex:1;min-width:0"><h1>${esc(D.appName)}</h1><div class="sub">${esc(D.me.name)} · ${isAdmin()?'Admin':'Employee'}</div></div>
+      <button class="iconbtn" onclick="load(true)" aria-label="Refresh">${I.refresh}</button>
+      <button class="me" onclick="logout()" title="Account">${esc(initials(D.me.name))}</button>
+    </header>
+    <main id="main">${body}</main>
+    ${fab}
+    <nav class="bottom"><div class="wrap">
+      ${tabs.map(([k,l,ic]) => `<button class="${TAB===k?'on':''}" onclick="go('${k}')">${ic}<span>${l}</span>
+        ${k==='home' && overdue ? `<span class="badge">${overdue}</span>` : ''}</button>`).join('')}
+    </div></nav>`;
+  bindSearch();
+  if (TAB === 'reports' && UI.rep !== 'calls') loadStats();
+}
+function go(tab, opts){ TAB = tab; Object.assign(UI, opts||{}); render(); window.scrollTo(0,0); }
+
+/* ======================= HOME ======================= */
+function fuGroups(){
+  const C = D.customers, t = D.today, tm = addDays(t, 1), wk = addDays(t, 7);
+  const f = c => c['Next Follow-up'] || '';
+  return {
+    over: C.filter(c => f(c) && f(c) < t), today: C.filter(c => f(c) === t),
+    tomorrow: C.filter(c => f(c) === tm), week: C.filter(c => f(c) > tm && f(c) <= wk)
+  };
+}
+function viewHome(){
+  const C = D.customers;
+  const G = fuGroups();
+  const vToday = D.visits.filter(v => v['Visit Date'] === D.today && v['Status'] !== 'Cancelled').sort((a,b) => timeVal(a['Start Time']) - timeVal(b['Start Time']));
+  const active = C.filter(c => !['Closed','Lost'].includes(c['Status'])).length;
+  const repeat = C.filter(c => Number(c['Enquiry Count']) > 1).length;
+  const month = D.today.slice(0,7);
+  const sales = C.filter(c => c['Status'] === 'Closed' && String(c['Closed On']||'').slice(0,7) === month).length;
+  const missed = D.calls.filter(k => k['Direction'] === 'Missed' && String(k['Timestamp']).slice(0,10) === D.today).length;
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const FU = [['over','Overdue'],['today','Today'],['tomorrow','Tomorrow'],['week','This week']];
+  const sel = UI.fu || (G.over.length ? 'over' : 'today');
+  const list = G[sel].sort((a,b) => String(a['Next Follow-up']).localeCompare(String(b['Next Follow-up'])));
+  return `
+    <div class="hello"><b>${greet}, ${esc(D.me.name)}</b>
+      <div>${fmtDay(D.today)} · ${G.over.length + G.today.length} follow-ups due · ${vToday.length} site visits</div></div>
+    <div class="tiles">
+      <div class="tile blue" onclick="go('customers',{status:'active',filter:'all',q:''})"><div class="n">${active}</div><div class="l">Current leads</div></div>
+      <div class="tile" style="color:var(--brand)" onclick="go('customers',{status:'all',filter:'all',q:''})"><div class="n">${C.length}</div><div class="l">Total leads</div></div>
+      <div class="tile orange" onclick="go('customers',{status:'all',filter:'repeat',q:''})"><div class="n">${repeat}</div><div class="l">Repeat enquiries</div></div>
+      <div class="tile green" onclick="go('customers',{status:'Closed',filter:'all',q:''})"><div class="n">${sales}</div><div class="l">Sales this month</div></div>
+    </div>
+    <div class="row2" style="margin-top:10px">
+      <button class="btn" onclick="openCustomerForm()">+ Add lead</button>
+      <button class="btn" style="margin:0" onclick="openPropertyForm()">+ Add property</button>
+    </div>
+    ${missed ? `<div class="card" style="margin-top:10px;border-color:var(--hotSoft);cursor:pointer" onclick="go('reports',{rep:'calls',callFilter:'Missed'})">
+      <b style="color:var(--hot)">${missed} missed call${missed>1?'s':''} today</b><div class="muted">Tap to see and call back</div></div>` : ''}
+    <div class="section-title">Follow-ups</div>
+    <div class="seg" style="margin-bottom:10px">${FU.map(([k,l]) => `<button class="${sel===k?'on':''} ${k==='over'&&G.over.length?'Missed':''}" onclick="go('home',{fu:'${k}'})">${l} (${G[k].length})</button>`).join('')}</div>
+    ${list.length ? list.map(custCard).join('') : `<div class="card empty">${sel==='over' ? '<b>All caught up 🎉</b>No overdue follow-ups.' : 'No follow-ups here.'}</div>`}
+    ${vToday.length ? `<div class="section-title">Today's site visits <span class="count">${vToday.length}</span></div>${vToday.map(visitCard).join('')}` : ''}`;
+}
+
+/* ======================= LEADS ======================= */
+function reqSummary(c){
+  const parts = [c['Requirement'], c['BHK'], c['Property Subtype'] || c['Property Category']].filter(Boolean).join(' ');
+  const lo = Number(c['Min Price'])||0, hi = Number(c['Max Price'])||0;
+  const price = lo && hi ? '₹' + inr(lo) + '–' + inr(hi) : hi ? 'up to ₹' + inr(hi) : lo ? 'from ₹' + inr(lo) : (c['Budget'] ? '₹' + c['Budget'] : '');
+  return [parts, price].filter(Boolean).join(' · ');
+}
+function custCard(c){
+  const p = phoneOf(c), fs = fuState(c), labs = labelsOf(c), req = reqSummary(c);
+  return `<div class="card"><div class="cust" onclick="openCustomer('${c['Customer ID']}')">
+    <div class="avatar ${esc(c['Temperature'])}">${esc(initials(c['Name']))}</div>
+    <div class="grow">
+      <div class="name">${c['Priority']==='High' ? '<span class="pdot" title="High priority"></span>' : ''}${esc(c['Name'])}${Number(c['Enquiry Count'])>1 ? ` <span class="chip" style="font-size:11px">×${esc(c['Enquiry Count'])}</span>` : ''}</div>
+      <div class="muted">${fmtPhone(p)}${c['Locality'] ? ' · ' + esc(c['Locality']) : ''}${isAdmin() && c['Assigned To'] ? ' · ' + esc(c['Assigned To']) : ''}</div>
+      ${req ? `<div style="font-size:13px;font-weight:600;margin-top:3px">${esc(req)}</div>` : ''}
+      <div class="chips">
+        ${c['Type'] ? `<span class="chip type">${esc(c['Type'])}</span>` : ''}
+        ${c['Temperature'] ? `<span class="chip ${esc(c['Temperature'])}">${esc(c['Temperature'])}</span>` : ''}
+        ${c['Status'] ? `<span class="chip">${esc(c['Status'])}</span>` : ''}
+        ${labs.slice(0,2).map(l => `<span class="chip label">${esc(l)}</span>`).join('')}${labs.length > 2 ? `<span class="chip label">+${labs.length-2}</span>` : ''}
+      </div>
+      ${c['Next Follow-up'] ? `<div class="fu ${fs}">${I.bell.replace('<svg','<svg width="14" height="14"')} ${fmtDay(c['Next Follow-up'])}${c['Follow-up Task'] ? ' · ' + esc(c['Follow-up Task']) : ''}</div>` : ''}
+    </div>
+    <div class="quick" onclick="event.stopPropagation()">
+      ${p ? `<a class="qbtn call" href="${telLink(p)}" onclick="afterCall('${c['Customer ID']}')" aria-label="Call">${I.phone}</a>
+      <button class="qbtn wa" onclick="openWhatsApp('${c['Customer ID']}')" aria-label="WhatsApp">${I.wa}</button>` : ''}
+    </div>
+  </div></div>`;
+}
+
+function statusOk(c, s){
+  if (!s || s === 'all') return true;
+  if (s === 'active') return !['Closed','Lost'].includes(c['Status']);
+  return (c['Status'] || 'New') === s;
+}
+function filteredCustomers(ignoreStatus){
+  const q = UI.q.trim().toLowerCase(), f = UI.filter;
+  let list = D.customers.filter(c => {
+    if (q && !(String(c['Name']).toLowerCase().includes(q) || phoneOf(c).includes(q.replace(/\D/g,'') || '###')
+        || String(c['Locality']).toLowerCase().includes(q) || String(c['Labels']).toLowerCase().includes(q)
+        || String(c['Email']).toLowerCase().includes(q))) return false;
+    if (!ignoreStatus && !statusOk(c, UI.status)) return false;
+    if (f === 'over' && fuState(c) !== 'over') return false;
+    if (f === 'today' && fuState(c) !== 'today') return false;
+    if (f === 'repeat' && !(Number(c['Enquiry Count']) > 1)) return false;
+    if (f === 'high' && c['Priority'] !== 'High') return false;
+    if (['Hot','Warm','Cold'].includes(f) && c['Temperature'] !== f) return false;
+    if (D.lists.types.includes(f) && c['Type'] !== f) return false;
+    if (D.lists.sources.includes(f) && c['Source'] !== f) return false;
+    if (UI.label && !labelsOf(c).includes(UI.label)) return false;
+    return true;
+  });
+  const rank = c => ({over:0,today:1,later:2,'':3})[fuState(c)];
+  return list.sort((a,b) => rank(a) - rank(b) || String(b['Last Contact']||b['Created On']||'').localeCompare(String(a['Last Contact']||a['Created On']||'')));
+}
+
+function viewCustomers(){
+  if (!UI.status) UI.status = 'all';
+  const base = filteredCustomers(true);
+  const ST = [['all','All'],['active','Current']].concat(D.lists.statuses.map(s => [s, s === 'New' ? 'Fresh' : s]));
+  const F = [['all','Any'],['over','Overdue'],['today','Due today'],['high','High priority'],['repeat','Repeat'],['Hot','🔥 Hot'],['Warm','Warm'],['Cold','Cold'],
+             ['Seller','Sellers'],['Buyer','Buyers'],['Landlord','Landlords'],['Tenant','Tenants'],['99acres','99acres'],['MagicBricks','MagicBricks'],['Housing.com','Housing'],['Website','Website']];
+  return `
+    <div class="search">${I.search}<input id="q" placeholder="Search name, phone, area, label" value="${esc(UI.q)}"></div>
+    <div class="tabs">${ST.map(([k,l]) => `<button class="${UI.status===k?'on':''}" onclick="go('customers',{status:'${k}'})">${l} <span>${base.filter(c => statusOk(c,k)).length}</span></button>`).join('')}</div>
+    <div class="filters">${F.map(([k,l]) => `<button class="fchip ${UI.filter===k?'on':''}" onclick="go('customers',{filter:'${k}'})">${l}</button>`).join('')}</div>
+    <div class="filters">
+      <button class="fchip ${!UI.label?'on':''}" onclick="go('customers',{label:''})">All labels</button>
+      ${D.labels.map(l => `<button class="fchip ${UI.label===l?'on':''}" onclick='go("customers",{label:${JSON.stringify(l).replace(/'/g,"&#39;")}})'>${esc(l)}</button>`).join('')}
+    </div>
+    <div id="custlist">${custListHtml()}</div>`;
+}
+function custListHtml(){
+  const list = filteredCustomers();
+  return `<div class="section-title">Leads <span class="count">${list.length}</span></div>` +
+    (list.length ? list.map(custCard).join('') : `<div class="card empty"><b>No leads here</b>Tap + to add a lead.</div>`);
+}
+function bindSearch(){
+  const pq = $('#pq');
+  if (pq) pq.oninput = () => { UI.pq = pq.value; const t = pq.selectionStart; render(); const n = $('#pq'); n.focus(); n.setSelectionRange(t, t); };
+  const q = $('#q'); if (!q) return;
+  q.oninput = () => { UI.q = q.value; $('#custlist').innerHTML = custListHtml(); };
+}
+
+/* ======================= VISITS ======================= */
+function visitCard(v){
+  const p = phoneOf(v), t = String(v['Start Time']||'').split(' ');
+  return `<div class="card"><div class="visit">
+    <div class="vtime"><b>${esc(t[0]||'--')}</b><span>${esc(t[1]||'')}</span></div>
+    <div class="grow">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+        <div class="name" style="cursor:pointer" onclick="openCustomer('${v['Customer ID']}')">${esc(v['Customer Name'])}</div>
+        <span class="vstatus vs-${esc(String(v['Status']).replace(/\s/g,''))}">${esc(v['Status'])}</span>
+      </div>
+      <div class="muted">${fmtDay(v['Visit Date'])} · ${esc(v['Duration (min)']||60)} min · ${esc(v['Assigned To'])}</div>
+      ${v['Property / Location'] ? `<div style="margin-top:4px;font-size:14px">📍 ${esc(v['Property / Location'])}</div>` : ''}
+      ${v['Customer Feedback'] ? `<div class="muted" style="margin-top:4px">💬 ${esc(v['Customer Feedback'])}</div>` : ''}
+      <div class="actions">
+        ${p ? `<a class="abtn" href="${telLink(p)}">${I.phone}Call</a>` : ''}
+        ${v['Property / Location'] || v['Google Maps Link'] ? `<a class="abtn" href="${esc(mapLink(v))}" target="_blank">${I.pin}Map</a>` : ''}
+        ${p && v['Status'] === 'Scheduled' ? `<button class="abtn wa" onclick="visitWhatsApp('${v['Visit ID']}')">${I.wa}Confirm</button>` : ''}
+        ${v['Status'] === 'Scheduled' ? `<button class="abtn green" onclick="openVisitForm('${v['Visit ID']}',null,'Done')">${I.check}Done</button>` : ''}
+        <button class="abtn" onclick="openVisitForm('${v['Visit ID']}')">${I.edit}Edit</button>
+      </div>
+    </div></div></div>`;
+}
+function viewVisits(){
+  const V = D.visits.filter(v => v['Visit Date']);
+  const count = d => V.filter(v => v['Visit Date'] === d && v['Status'] !== 'Cancelled').length;
+  const days = []; for (let i = -1; i < 14; i++) days.push(addDays(D.today, i));
+  let list, title;
+  if (UI.day === 'upcoming') { list = V.filter(v => v['Visit Date'] >= D.today && v['Status'] === 'Scheduled'); title = 'Upcoming visits'; }
+  else if (UI.day === 'past') { list = V.filter(v => v['Visit Date'] < D.today || v['Status'] === 'Done').reverse(); title = 'Past & completed'; }
+  else { list = V.filter(v => v['Visit Date'] === UI.day); title = fmtDay(UI.day); }
+  list.sort((a,b) => UI.day === 'past' ? b['Visit Date'].localeCompare(a['Visit Date']) : (a['Visit Date'].localeCompare(b['Visit Date']) || timeVal(a['Start Time']) - timeVal(b['Start Time'])));
+  // group by date
+  let html = '', last = '';
+  list.forEach(v => { if (UI.day === 'upcoming' || UI.day === 'past') { if (v['Visit Date'] !== last) { last = v['Visit Date']; html += `<div class="section-title">${fmtDay(last)}</div>`; } } html += visitCard(v); });
+  return `
+    <div class="days">
+      <button class="day wide ${UI.day==='upcoming'?'on':''}" onclick="go('visits',{day:'upcoming'})">Upcoming</button>
+      ${days.map(d => { const dt = parseYMD(d), n = count(d); return `<button class="day ${UI.day===d?'on':''}" onclick="go('visits',{day:'${d}'})">
+        <div class="w">${d===D.today?'Today':WD[dt.getDay()]}</div><div class="d">${dt.getDate()}</div>
+        <div class="dot">${'<i></i>'.repeat(Math.min(n,3))}</div></button>`; }).join('')}
+      <button class="day wide ${UI.day==='past'?'on':''}" onclick="go('visits',{day:'past'})">Past</button>
+    </div>
+    ${UI.day !== 'upcoming' && UI.day !== 'past' ? `<div class="section-title">${title} <span class="count">${list.length}</span></div>` : ''}
+    ${html || `<div class="card empty"><b>No site visits</b>Tap + to schedule a visit. It goes to Google Calendar automatically.</div>`}`;
+}
+
+/* ======================= CALLS ======================= */
+function callIcon(dir){ return `<div class="cicon c-${esc(dir)}">${dir==='Incoming'?I.inc:dir==='Missed'?I.miss:I.out}</div>`; }
+function viewCalls(){
+  const F = [['all','All'],['today','Today'],['Incoming','Incoming'],['Outgoing','Outgoing'],['Missed','Missed']];
+  const list = D.calls.filter(k => UI.callFilter === 'all' ? true : UI.callFilter === 'today' ? String(k['Timestamp']).slice(0,10) === D.today : k['Direction'] === UI.callFilter);
+  return `
+    <div class="filters">${F.map(([k,l]) => `<button class="fchip ${UI.callFilter===k?'on':''}" onclick="go('reports',{rep:'calls',callFilter:'${k}'})">${l}</button>`).join('')}</div>
+    <div class="section-title">Call log <span class="count">${list.length}</span></div>
+    ${list.length ? list.slice(0,200).map(k => `<div class="card"><div class="callrow" onclick="openCustomer('${k['Customer ID']}')">
+      ${callIcon(k['Direction'])}
+      <div class="grow">
+        <div class="name" style="font-size:15px">${esc(k['Customer Name (CRM)'] || k['Contact Name'] || fmtPhone(k['Phone']))}</div>
+        <div class="muted">${fmtStamp(k['Timestamp'])} · ${fmtDur(k['Duration (sec)'])}${isAdmin() ? ' · ' + esc(k['Employee']) : ''}</div>
+        ${k['Call Notes'] ? `<div style="font-size:13px;margin-top:3px">📝 ${esc(k['Call Notes'])}</div>` : ''}
+      </div>
+      ${k['Recording'] ? `<span class="chip ok">${I.mic.replace('<svg','<svg width="12" height="12"')} Rec</span>` : ''}
+      ${k['Direction']==='Missed' && phoneOf(k) ? `<a class="qbtn call" href="${telLink(phoneOf(k))}" onclick="event.stopPropagation()">${I.phone}</a>` : ''}
+    </div></div>`).join('') : `<div class="card empty"><b>No calls yet</b>${IS_IOS ? 'On iPhone, use "Log call" inside a customer.' : 'Calls appear here automatically after MacroDroid is set up.'}</div>`}`;
+}
+
+/* ======================= REPORTS ======================= */
+let STATS = null, STATS_KEY = '';
+function fmtMins(sec){ sec = Number(sec)||0; const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h ? h+'h '+m+'m' : m+'m'; }
+function loadStats(force){
+  const k = (UI.period||'today') + '|' + (UI.staff||'');
+  if (!force && STATS && STATS_KEY === k) return;
+  STATS_KEY = k;
+  api('api_getStats', UI.period||'today', UI.staff||'').then(s => { STATS = s; if (TAB === 'reports' && UI.rep !== 'calls') { const m = $('#repbody'); if (m) m.innerHTML = statsHtml(); } }).catch(()=>{});
+}
+function viewReports(){
+  const R = [['summary','Summary'],['calls','Call log']];
+  const P = [['today','Today'],['yesterday','Yesterday'],['7d','7 days'],['month','This month'],['lastmonth','Last month']];
+  const head = `<div class="seg" style="margin-bottom:12px">${R.map(([k,l]) => `<button class="${(UI.rep||'summary')===k?'on':''}" onclick="go('reports',{rep:'${k}'})">${l}</button>`).join('')}</div>`;
+  if (UI.rep === 'calls') return head + viewCalls();
+  const k = (UI.period||'today') + '|' + (UI.staff||'');
+  return head + `
+    <div class="filters">${P.map(([k,l]) => `<button class="fchip ${(UI.period||'today')===k?'on':''}" onclick="go('reports',{period:'${k}'})">${l}</button>`).join('')}</div>
+    ${isAdmin() ? `<div class="field" style="margin-bottom:6px"><select onchange="go('reports',{staff:this.value})">
+      <option value="">All staff</option>${D.employees.map(n => `<option ${UI.staff===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>` : ''}
+    <div id="repbody">${STATS && STATS_KEY === k ? statsHtml() : '<div class="spin" style="min-height:30vh">Loading report…</div>'}</div>`;
+}
+function statsHtml(){
+  const s = STATS, t = s.total;
+  const max = Math.max(1, ...s.byDay.map(d => d.calls));
+  const showDays = s.byDay.length > 1;
+  return `
+    <div class="kpis">
+      <div class="kpi"><b>${t.calls}</b><span>Total calls</span></div>
+      <div class="kpi"><b>${t.connected}</b><span>Connected</span></div>
+      <div class="kpi"><b>${fmtMins(t.talkSec)}</b><span>Talk time</span></div>
+      <div class="kpi"><b>${fmtDur(t.avgSec)}</b><span>Avg call</span></div>
+      <div class="kpi"><b>${t.incoming} / ${t.outgoing}</b><span>In / Out</span></div>
+      <div class="kpi ${t.missed?'red':''}"><b>${t.missed}</b><span>Missed</span></div>
+      <div class="kpi"><b>${t.customersCalled}</b><span>Leads called</span></div>
+      <div class="kpi"><b>${t.newLeads}</b><span>New leads</span></div>
+      <div class="kpi"><b>${t.visitsDone}<small>/${t.visitsPlanned}</small></b><span>Visits done</span></div>
+      <div class="kpi green"><b>${t.closed}</b><span>Deals closed</span></div>
+      <div class="kpi ${t.overdue?'red':''}"><b>${t.overdue}</b><span>Overdue F/U now</span></div>
+      <div class="kpi"><b>${t.calls ? Math.round(t.connected / t.calls * 100) : 0}%</b><span>Connect rate</span></div>
+    </div>
+    ${showDays ? `<div class="card" style="margin-top:12px"><div class="cardhead"><b>Calls per day</b><span class="muted">${fmtDay(s.from)} – ${fmtDay(s.to)}</span></div>
+      <div class="bars">${s.byDay.map(d => `<div class="bar" title="${d.date}: ${d.calls}"><i style="height:${Math.round(d.calls/max*100)}%"></i><span>${parseYMD(d.date).getDate()}</span></div>`).join('')}</div></div>` : ''}
+    ${s.perStaff.length > 1 ? `<div class="section-title">By employee</div>${s.perStaff.map(p => `<div class="card">
+      <div class="cust"><div class="avatar">${esc(initials(p.name))}</div><div class="grow"><div class="name">${esc(p.name)}</div>
+      <div class="muted">${p.calls} calls · ${fmtMins(p.talkSec)} talk · ${p.newLeads} new leads</div></div></div>
+      <div class="metrics">
+        <div class="metric"><b>${p.connected}</b><span>Connected</span></div>
+        <div class="metric"><b>${fmtDur(p.avgSec)}</b><span>Avg call</span></div>
+        <div class="metric ${p.missed?'red':''}"><b>${p.missed}</b><span>Missed</span></div>
+        <div class="metric"><b>${p.incoming} / ${p.outgoing}</b><span>In / Out</span></div>
+        <div class="metric"><b>${p.visitsDone}</b><span>Visits done</span></div>
+        <div class="metric ${p.overdue?'red':''}"><b>${p.overdue}</b><span>Overdue F/U</span></div>
+      </div></div>`).join('')}` : ''}
+    ${isAdmin() ? `<div class="muted" style="margin:14px 4px">📧 A daily report email is sent to you every evening.</div>` : ''}`;
+}
+
+/* ======================= PROPERTIES ======================= */
+function propById(id){ return (D.properties||[]).find(p => p['Property ID'] === id); }
+function photosOf(p){ return String(p['Photos']||'').split(',').map(x => x.trim()).filter(Boolean); }
+function photoUrl(id, w){ if (window.MOCK_PHOTOS && MOCK_PHOTOS[id]) return MOCK_PHOTOS[id]; return /^(data:|https?:)/.test(id) ? id : 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w||600); }
+function canEditProp(p){ return isAdmin() || p['Assigned To'] === D.me.name || p['Created By'] === D.me.name; }
+function propPrice(p){ return p['Price'] ? '₹ ' + inr(p['Price']) + (p['For'] === 'Rent' ? '/mo' : '') : 'Price on request'; }
+function propSpecs(p){ return [[p['BHK'], p['Subtype'] || p['Category']].filter(Boolean).join(' '), p['Area'] ? p['Area'] + ' ' + p['Area Unit'] : ''].filter(Boolean).join(' · '); }
+function brochureLink(p){ return (D.brochureBase || '?brochure=') + p['Property ID']; }
+function brochureText(p, name){
+  return (name ? 'Hello ' + String(name).split(' ')[0] + ', here is a property you may like:\n\n' : '') +
+    '🏠 ' + p['Title'] + '\n💰 ' + propPrice(p) + '\n' + (propSpecs(p) ? '📐 ' + propSpecs(p) + '\n' : '') +
+    (p['Locality'] ? '📍 ' + p['Locality'] + '\n' : '') + '\nPhotos & details: ' + brochureLink(p) +
+    '\n\nCall ' + D.appName + ': ' + (D.companyPhone || '');
+}
+function shareProperty(id){ window.open('https://wa.me/?text=' + encodeURIComponent(brochureText(propById(id))), '_blank'); }
+function sendPropertyTo(propId, custId){
+  const c = custById(custId); window.open(waLink(phoneOf(c), brochureText(propById(propId), c['Name'])), '_blank');
+}
+
+/* ---- matching ---- */
+function wantsOf(c){ return c['Requirement'] || ({Buyer:'Buy', Tenant:'Rent', Investor:'Buy'})[c['Type']] || ''; }
+function sellsOf(c){ return ['Sell','Rent Out'].includes(c['Requirement']) || ['Seller','Landlord','Builder'].includes(c['Type']); }
+function normTxt(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function matchScore(c, p){
+  if ((p['Status']||'Available') !== 'Available') return -1;
+  const want = wantsOf(c);
+  if (!want || !['Buy','Rent'].includes(want)) return -1;
+  if ((want === 'Buy' && p['For'] !== 'Sale') || (want === 'Rent' && p['For'] !== 'Rent')) return -1;
+  let score = 0, max = 0;
+  if (c['Property Category']) { if (p['Category'] && c['Property Category'] !== p['Category']) return -1; max += 2; score += 2; }
+  if (c['Property Subtype']) { max += 2; if (c['Property Subtype'] === p['Subtype']) score += 2; }
+  if (c['BHK']) { max += 2; if (c['BHK'] === p['BHK']) score += 2; }
+  const price = Number(p['Price'])||0, lo = Number(c['Min Price'])||0, hi = Number(c['Max Price'])||0;
+  if ((lo || hi) && price) { max += 3; if ((hi && price > hi * 1.1) || (lo && price < lo * 0.7)) return -1; score += 3; }
+  if (c['Locality'] && p['Locality']) { max += 2; const a = normTxt(c['Locality']), b = normTxt(p['Locality']); if (a && b && (a.includes(b) || b.includes(a))) score += 2; }
+  const area = Number(p['Area'])||0, alo = Number(c['Min Area'])||0, ahi = Number(c['Max Area'])||0;
+  if ((alo || ahi) && area && (c['Area Unit']||'Sq Ft') === (p['Area Unit']||'Sq Ft')) { max += 1; if ((!alo || area >= alo * 0.9) && (!ahi || area <= ahi * 1.1)) score += 1; }
+  return max ? Math.round(score / max * 100) : 50;
+}
+function matchesForCustomer(c){ return (D.properties||[]).map(p => ({ p, s: matchScore(c, p) })).filter(x => x.s >= 40).sort((a,b) => b.s - a.s); }
+function buyersForProperty(p){ return D.customers.filter(c => !['Closed','Lost'].includes(c['Status'])).map(c => ({ c, s: matchScore(c, p) })).filter(x => x.s >= 40).sort((a,b) => b.s - a.s); }
+
+function custPropertyCard(c){
+  const id = c['Customer ID'];
+  if (sellsOf(c)) {
+    const mine = (D.properties||[]).filter(p => p['Owner Customer ID'] === id);
+    return `<div class="card"><div class="cardhead"><b>Their properties</b><button class="link" onclick="openPropertyForm(null,'${id}')">+ Add property</button></div>
+      ${mine.length ? mine.map(p => `<div class="listline" style="cursor:pointer" onclick="openProperty('${p['Property ID']}')">
+        <b>${esc(p['Title'])}</b><div class="muted">${esc(propPrice(p))} · ${esc(p['Status'])} · ${buyersForProperty(p).length} matching buyers</div></div>`).join('')
+        : '<div class="muted">No property added yet. Add it to start matching with buyers.</div>'}</div>`;
+  }
+  if (!['Buy','Rent'].includes(wantsOf(c))) return '';
+  const m = matchesForCustomer(c);
+  return `<div class="card"><div class="cardhead"><b>🎯 Matching properties</b><span class="count chip">${m.length}</span></div>
+    ${m.length ? m.slice(0,6).map(x => `<div class="listline"><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="openProperty('${x.p['Property ID']}')">
+      ${propThumb(x.p, 52)}<div class="grow"><b style="font-size:14px">${esc(x.p['Title'])}</b><div class="muted">${esc(propPrice(x.p))} · ${esc(propSpecs(x.p))}</div></div>
+      <span class="score">${x.s}%</span></div>
+      <div class="actions"><button class="abtn wa" onclick="sendPropertyTo('${x.p['Property ID']}','${id}')">${I.wa}Send</button>
+      <button class="abtn" onclick="openVisitForm(null,'${id}',null,'${x.p['Property ID']}')">${I.cal}Visit</button></div></div>`).join('')
+      : `<div class="muted">No matching property yet. ${reqSummary(c) ? '' : 'Fill the requirement (Buy/Rent, type, budget) to get matches.'}</div>`}</div>`;
+}
+
+/* ---- list ---- */
+function propThumb(p, size){
+  const ph = photosOf(p);
+  return `<div class="pthumb" style="width:${size}px;height:${size}px">${ph.length ? `<img src="${esc(photoUrl(ph[0], size * 3))}" alt="" loading="lazy">` : I.building}</div>`;
+}
+function propCard(p){
+  const n = buyersForProperty(p).length;
+  return `<div class="card prop" onclick="openProperty('${p['Property ID']}')">
+    ${propThumb(p, 92)}
+    <div class="grow">
+      <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+        <div class="price">${esc(propPrice(p))}</div><span class="vstatus ps-${esc(String(p['Status']).replace(/\s/g,''))}">${esc(p['Status'])}</span></div>
+      <div class="name" style="font-size:15px;white-space:normal">${esc(p['Title'])}</div>
+      <div class="muted">${esc(propSpecs(p))}${p['Locality'] ? ' · ' + esc(p['Locality']) : ''}</div>
+      <div class="chips"><span class="chip type">For ${esc(p['For'])}</span>${p['Category'] ? `<span class="chip">${esc(p['Category'])}</span>` : ''}
+        ${n ? `<span class="chip ok">🎯 ${n} matching</span>` : ''}</div>
+    </div></div>`;
+}
+function viewProperties(){
+  const F = [['all','All'],['Available','Available'],['Sale','For sale'],['Rent','For rent'],['Residential','Residential'],['Commercial','Commercial'],['Land / Plot','Land / Plot'],['gone','Sold / Rented']];
+  const q = (UI.pq||'').trim().toLowerCase(), f = UI.pf || 'all';
+  const list = (D.properties||[]).filter(p => {
+    if (q && ![p['Title'], p['Locality'], p['Owner Name'], p['Subtype'], p['BHK']].join(' ').toLowerCase().includes(q)) return false;
+    if (f === 'Available' && p['Status'] !== 'Available') return false;
+    if ((f === 'Sale' || f === 'Rent') && p['For'] !== f) return false;
+    if (['Residential','Commercial','Land / Plot'].includes(f) && p['Category'] !== f) return false;
+    if (f === 'gone' && !['Sold','Rented'].includes(p['Status'])) return false;
+    return true;
+  }).sort((a,b) => String(b['Created On']).localeCompare(String(a['Created On'])));
+  return `
+    <div class="search">${I.search}<input id="pq" placeholder="Search title, area, owner, BHK" value="${esc(UI.pq||'')}"></div>
+    <div class="filters">${F.map(([k,l]) => `<button class="fchip ${f===k?'on':''}" onclick="go('properties',{pf:'${k}'})">${l}</button>`).join('')}</div>
+    <div class="section-title">Properties <span class="count">${list.length}</span></div>
+    <div id="proplist">${list.length ? list.map(propCard).join('') : `<div class="card empty"><b>No properties yet</b>Tap + to add your first property. Buyers are matched automatically.</div>`}</div>`;
+}
+
+/* ---- detail ---- */
+function openProperty(id){
+  if (!propById(id)) return toast('Property not found', true);
+  openSheet('Property', () => propertyDetail(id), { headBtn: canEditProp(propById(id)) ? `<button class="iconbtn" onclick="openPropertyForm('${id}')" aria-label="Edit">${I.edit}</button>` : '' });
+}
+function propertyDetail(id){
+  const p = propById(id); if (!p) return '<div class="empty">Property removed.</div>';
+  const ph = photosOf(p), edit = canEditProp(p), buyers = buyersForProperty(p);
+  const op = phoneOf({ Phone: p['Owner Phone'] });
+  return `
+  <div class="gallery">${ph.length ? ph.map(f => `<div class="gimg"><img src="${esc(photoUrl(f, 1000))}" alt="Property photo">
+      ${edit ? `<button class="gdel" onclick="removePhoto('${id}','${esc(f)}')" aria-label="Remove photo">×</button>` : ''}</div>`).join('')
+    : `<div class="gempty">${I.building}<span>No photos yet</span></div>`}</div>
+  ${edit ? `<button class="btn light" style="margin:10px 0" onclick="pickPhotos('${id}')">📷 Add photos</button>` : ''}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="price" style="font-size:24px">${esc(propPrice(p))}</div>
+      <span class="vstatus ps-${esc(String(p['Status']).replace(/\s/g,''))}">${esc(p['Status'])}</span></div>
+    <div class="name" style="font-size:18px;white-space:normal;margin-top:2px">${esc(p['Title'])}</div>
+    <div class="muted">${esc(propSpecs(p))}${p['Locality'] ? ' · ' + esc(p['Locality']) : ''}</div>
+    <div class="bigactions" style="grid-template-columns:repeat(3,1fr)">
+      <button class="wa" onclick="shareProperty('${id}')">${I.wa}Share</button>
+      <a class="call" href="${esc(brochureLink(p))}" target="_blank">${I.note}Brochure</a>
+      ${p['Google Maps Link'] || p['Address'] || p['Locality'] ? `<a class="visit" href="${esc(p['Google Maps Link'] || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([p['Address'], p['Locality']].filter(Boolean).join(', ')))}" target="_blank">${I.pin}Map</a>` : `<button class="visit" disabled>${I.pin}Map</button>`}
+    </div>
+  </div>
+  <div class="card"><div class="cardhead"><b>Details</b>${edit ? `<button class="link" onclick="openPropertyForm('${id}')">Edit</button>` : ''}</div>
+    <div class="kv">
+      <div>For</div><div>${esc(p['For'])}</div>
+      <div>Type</div><div>${esc([p['Category'], p['Subtype']].filter(Boolean).join(' · '))||'—'}</div>
+      ${p['BHK'] ? `<div>BHK</div><div>${esc(p['BHK'])}</div>` : ''}
+      <div>Area</div><div>${p['Area'] ? esc(p['Area'] + ' ' + p['Area Unit']) : '—'}</div>
+      ${p['Facing'] ? `<div>Facing</div><div>${esc(p['Facing'])}</div>` : ''}
+      ${p['Furnishing'] ? `<div>Furnishing</div><div>${esc(p['Furnishing'])}</div>` : ''}
+      ${p['Construction'] ? `<div>Construction</div><div>${esc(p['Construction'])}</div>` : ''}
+      ${p['Address'] ? `<div>Address</div><div>${esc(p['Address'])}</div>` : ''}
+      <div>Handled by</div><div>${esc(p['Assigned To'])||'—'}</div>
+    </div>
+    ${p['Description'] ? `<div class="notes">${esc(p['Description'])}</div>` : ''}
+  </div>
+  ${p['Owner Name'] ? `<div class="card"><div class="cardhead"><b>Owner</b></div>
+    <div class="cust" onclick="${custById(p['Owner Customer ID']) ? `openCustomer('${p['Owner Customer ID']}')` : ''}"><div class="avatar">${esc(initials(p['Owner Name']))}</div>
+    <div class="grow"><div class="name">${esc(p['Owner Name'])}</div><div class="muted">${fmtPhone(op)}</div></div>
+    ${op ? `<div class="quick" onclick="event.stopPropagation()"><a class="qbtn call" href="${telLink(op)}">${I.phone}</a>
+      <a class="qbtn wa" href="${waLink(op)}" target="_blank">${I.wa}</a></div>` : ''}</div></div>` : ''}
+  <div class="card"><div class="cardhead"><b>🎯 Matching buyers</b><span class="count chip">${buyers.length}</span></div>
+    ${buyers.length ? buyers.slice(0,10).map(x => `<div class="listline"><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="openCustomer('${x.c['Customer ID']}')">
+      <div class="avatar ${esc(x.c['Temperature'])}" style="width:38px;height:38px;font-size:13px">${esc(initials(x.c['Name']))}</div>
+      <div class="grow"><b style="font-size:14px">${esc(x.c['Name'])}</b><div class="muted">${esc(reqSummary(x.c))}</div></div><span class="score">${x.s}%</span></div>
+      <div class="actions"><button class="abtn wa" onclick="sendPropertyTo('${id}','${x.c['Customer ID']}')">${I.wa}Send</button>
+      <a class="abtn" href="${telLink(phoneOf(x.c))}">${I.phone}Call</a>
+      <button class="abtn" onclick="openVisitForm(null,'${x.c['Customer ID']}',null,'${id}')">${I.cal}Visit</button></div></div>`).join('')
+      : '<div class="muted">No matching buyers yet. Buyers with a filled requirement (Buy/Rent, type, budget, area) appear here.</div>'}
+  </div>
+  ${isAdmin() ? `<button class="btn danger" onclick="deleteProperty('${id}')">Delete property</button>` : ''}`;
+}
+async function deleteProperty(id){
+  if (!(await askConfirm('Delete this property permanently?', 'Delete', true))) return;
+  D = await api('api_deleteProperty', id); closeAllSheets(); toast('Property deleted');
+}
+
+/* ---- photos ---- */
+function pickPhotos(id){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+  inp.onchange = async () => {
+    const files = [...inp.files].slice(0, 10);
+    for (let i = 0; i < files.length; i++) {
+      toast('Uploading photo ' + (i+1) + ' of ' + files.length + '…');
+      try { const b64 = await compressImage(files[i]); D = await api('api_uploadPropertyPhoto', id, files[i].name, 'image/jpeg', b64); refreshSheets(); }
+      catch(e){ break; }
+    }
+    toast('Photos saved ✔'); render();
+  };
+  inp.click();
+}
+function compressImage(file){
+  return new Promise(res => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      res(cv.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(file); };
+    img.src = url;
+  });
+}
+async function removePhoto(id, fileId){
+  if (!(await askConfirm('Remove this photo?', 'Remove', true))) return;
+  D = await api('api_removePropertyPhoto', id, fileId); refreshSheets(); render(); toast('Photo removed');
+}
+
+/* ---- form ---- */
+function openPropertyForm(id, ownerId){
+  const p = id ? propById(id) : { 'For': 'Sale', 'Category': 'Residential', 'Area Unit': 'Sq Ft', 'Status': 'Available', 'Owner Customer ID': ownerId || '' };
+  if (!id && ownerId) { const o = custById(ownerId); if (o) { p['Locality'] = o['Locality'] || ''; if (o['Requirement'] === 'Rent Out' || o['Type'] === 'Landlord') p['For'] = 'Rent'; } }
+  openSheet(id ? 'Edit property' : 'Add property', () => propertyFormHtml(p, id));
+}
+function propertyFormHtml(p, id){
+  const L = D.lists;
+  const opt = (arr, val, ph) => `<option value="">${ph||'Select'}</option>` + arr.map(x => `<option ${x===val?'selected':''}>${esc(x)}</option>`).join('');
+  const owners = D.customers.slice().sort((a,b) => (sellsOf(b) - sellsOf(a)) || String(a['Name']).localeCompare(String(b['Name'])));
+  return `
+  <div class="fsec"><div class="fsec-h">Property</div>
+  <div class="field"><label>Title *</label><input id="p_title" value="${esc(p['Title']||'')}" placeholder="e.g. 3BHK Villa near Saravanampatti"></div>
+  <div class="field"><label>For</label><div class="seg" id="p_for">${L.propertyFor.map(t => `<button type="button" class="${(p['For']||'Sale')===t?'on':''}" data-v="${t}">${t === 'Sale' ? 'Sale' : 'Rent'}</button>`).join('')}</div></div>
+  <div class="row2">
+    <div class="field"><label>Property type</label><select id="p_cat">${opt(L.categories, p['Category'])}</select></div>
+    <div class="field"><label>Specific type</label><select id="p_sub">${opt(L.subtypes, p['Subtype'])}</select></div>
+  </div>
+  <div class="field"><label>BHK</label>${singleChips('p_bhk', L.bhks, p['BHK'])}</div>
+  <div class="field"><label id="p_price_l">${p['For'] === 'Rent' ? 'Monthly rent (₹)' : 'Price (₹)'}</label><input id="p_price" inputmode="numeric" value="${esc(p['Price']||'')}" placeholder="e.g. 8500000" oninput="inrHint(this)">
+    <div class="hint" id="p_price_h">${p['Price'] ? '₹ ' + inr(p['Price']) : 'Type full amount — shows as Lakh / Crore'}</div></div>
+  <div class="row2">
+    <div class="field"><label>Area</label><input id="p_area" inputmode="numeric" value="${esc(p['Area']||'')}" placeholder="1800"></div>
+    <div class="field"><label>Unit</label><select id="p_unit">${L.areaUnits.map(u => `<option ${(p['Area Unit']||'Sq Ft')===u?'selected':''}>${u}</option>`).join('')}</select></div>
+  </div>
+  </div>
+  <div class="fsec"><div class="fsec-h">Location</div>
+  <div class="field"><label>Locality</label><input id="p_loc" value="${esc(p['Locality']||'')}" placeholder="e.g. Saravanampatti"></div>
+  <div class="field"><label>Address (not shown to customers)</label><input id="p_addr" value="${esc(p['Address']||'')}" placeholder="Door no, street"></div>
+  <div class="field"><label>Google Maps link</label><input id="p_map" value="${esc(p['Google Maps Link']||'')}" placeholder="Paste the location link"></div>
+  </div>
+  <div class="fsec"><div class="fsec-h">More details</div>
+  <div class="row2">
+    <div class="field"><label>Facing</label><select id="p_face">${opt(['East','West','North','South','North-East','North-West','South-East','South-West'], p['Facing'])}</select></div>
+    <div class="field"><label>Furnishing</label><select id="p_furn">${opt(L.furnishing, p['Furnishing'])}</select></div>
+  </div>
+  <div class="field"><label>Construction</label><div class="seg" id="p_cons">${L.construction.map(t => `<button type="button" class="${p['Construction']===t?'on':''}" data-v="${t}">${t}</button>`).join('')}</div></div>
+  <div class="field"><label>Description (shown on brochure)</label><textarea id="p_desc" placeholder="e.g. Corner plot, 30 ft road, near Prozone Mall, car parking">${esc(p['Description']||'')}</textarea></div>
+  </div>
+  <div class="fsec"><div class="fsec-h">Owner & status</div>
+  <div class="field"><label>Owner (seller / landlord)</label><select id="p_owner"><option value="">— Not linked —</option>
+    ${owners.map(c => `<option value="${c['Customer ID']}" ${p['Owner Customer ID']===c['Customer ID']?'selected':''}>${esc(c['Name'])} · ${fmtPhone(phoneOf(c))}${c['Type'] ? ' · ' + esc(c['Type']) : ''}</option>`).join('')}</select></div>
+  ${id ? `<div class="field"><label>Status</label><select id="p_status">${opt(L.propertyStatuses, p['Status'])}</select></div>` : ''}
+  ${isAdmin() ? `<div class="field"><label>Handled by</label><select id="p_assign">${opt(D.employees, p['Assigned To'] || D.me.name)}</select></div>` : ''}
+  </div>
+  <button class="btn" onclick="saveProperty(${id ? `'${id}'` : 'null'})">${id ? 'Save changes' : 'Add property'}</button>`;
+}
+async function saveProperty(id){
+  if (!$('#p_title').value.trim()) return toast('Please enter a title', true);
+  const obj = {
+    'Property ID': id || '', 'Title': $('#p_title').value.trim(), 'For': segVal('p_for') || 'Sale',
+    'Category': $('#p_cat').value, 'Subtype': $('#p_sub').value, 'BHK': chipVal('p_bhk'),
+    'Price': numVal('#p_price'), 'Area': numVal('#p_area'), 'Area Unit': $('#p_unit').value,
+    'Locality': $('#p_loc').value.trim(), 'Address': $('#p_addr').value.trim(), 'Google Maps Link': $('#p_map').value.trim(),
+    'Facing': $('#p_face').value, 'Furnishing': $('#p_furn').value, 'Construction': segVal('p_cons'),
+    'Description': $('#p_desc').value.trim(), 'Owner Customer ID': $('#p_owner').value,
+    'Status': $('#p_status') ? $('#p_status').value : 'Available', 'Assigned To': $('#p_assign') ? $('#p_assign').value : ''
+  };
+  const res = await api('api_saveProperty', obj);
+  D = res.data; SHEETS.pop();
+  if (!id) openProperty(res.id); else drawSheets();
+  render(); toast(id ? 'Saved' : 'Property added — now add photos');
+}
+
+/* ======================= SHEETS (full-screen pages) ======================= */
+function openSheet(title, renderFn, opts){
+  SHEETS.push({ title, renderFn, opts: opts||{} });
+  drawSheets();
+}
+function closeSheet(){ SHEETS.pop(); drawSheets(); render(); }
+function closeAllSheets(){ SHEETS = []; drawSheets(); render(); }
+function drawSheets(){
+  const host = $('#sheets');
+  host.innerHTML = SHEETS.map((s,i) => `<div class="sheet" style="z-index:${50+i}" ${i<SHEETS.length-1?'hidden':''}>
+    <header class="top"><button class="iconbtn" onclick="closeSheet()" aria-label="Back">${I.back}</button><h1>${esc(s.title)}</h1>
+    ${s.opts.headBtn || ''}</header><div class="body" id="sb${i}">${s.renderFn()}</div></div>`).join('');
+  const top = SHEETS[SHEETS.length-1]; if (top && top.opts.onMount) top.opts.onMount();
+  document.body.style.overflow = SHEETS.length ? 'hidden' : '';
+}
+function refreshSheets(){ if (SHEETS.length) drawSheets(); }
+
+/* ======================= CUSTOMER DETAIL ======================= */
+function openCustomer(id){
+  if (!custById(id)) return toast('This lead is not visible to you', true);
+  openSheet('Lead', () => customerDetail(id), { headBtn: `<button class="iconbtn" onclick="openCustomerForm('${id}')" aria-label="Edit">${I.edit}</button>` });
+}
+function customerDetail(id){
+  const c = custById(id); if (!c) return '<div class="empty">Lead removed.</div>';
+  const p = phoneOf(c), fs = fuState(c);
+  const calls = D.calls.filter(k => k['Customer ID'] === id);
+  const visits = D.visits.filter(v => v['Customer ID'] === id).sort((a,b) => String(b['Visit Date']).localeCompare(String(a['Visit Date'])));
+  return `
+  <div class="card">
+    <div class="dhead"><div class="avatar ${esc(c['Temperature'])}">${esc(initials(c['Name']))}</div>
+      <div class="grow"><div class="name">${esc(c['Name'])}</div><div class="muted">${fmtPhone(p)}${c['Locality']?' · '+esc(c['Locality']):''}</div>
+      <div class="chips">${c['Type']?`<span class="chip type">${esc(c['Type'])}</span>`:''}${c['Temperature']?`<span class="chip ${esc(c['Temperature'])}">${esc(c['Temperature'])}</span>`:''}
+      ${c['Status']?`<span class="chip">${esc(c['Status'])}</span>`:''}${labelsOf(c).map(l=>`<span class="chip label">${esc(l)}</span>`).join('')}</div></div></div>
+    <div class="bigactions">
+      <a class="call" href="${p?telLink(p):'#'}" onclick="afterCall('${id}')">${I.phone}Call</a>
+      <button class="wa" onclick="openWhatsApp('${id}')">${I.wa}WhatsApp</button>
+      <button class="visit" onclick="openVisitForm(null,'${id}')">${I.cal}Site visit</button>
+      <button class="log" onclick="openLogCall('${id}')">${I.note}Log call</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cardhead"><b>Follow-up</b><button class="link" onclick="openFollowUp('${id}',false)">${c['Next Follow-up']?'Change':'+ Set'}</button></div>
+    ${c['Next Follow-up'] ? `<div class="fu ${fs}" style="margin:0">${I.bell.replace('<svg','<svg width="15" height="15"')} ${fmtDay(c['Next Follow-up'])}${c['Follow-up Task']?' · '+esc(c['Follow-up Task']):''}</div>
+      <div class="actions"><button class="abtn green" onclick="openFollowUp('${id}',true)">${I.check}Mark done</button>
+      <button class="abtn" onclick="quickFollow('${id}',1)">+1 day</button><button class="abtn" onclick="quickFollow('${id}',3)">+3 days</button><button class="abtn" onclick="quickFollow('${id}',7)">+1 week</button></div>`
+      : `<div class="muted">No follow-up set. Every hot lead should have one.</div>`}
+  </div>
+
+  <div class="card">
+    <div class="cardhead"><b>Notes</b></div>
+    <div style="display:flex;gap:8px"><input id="noteIn" placeholder="Write a note…" style="flex:1;border:1px solid var(--line);border-radius:12px;padding:11px;outline:0">
+    <button class="abtn primary" onclick="addNote('${id}')">Add</button></div>
+    ${c['Notes'] ? `<div class="notes">${esc(c['Notes'])}</div>` : ''}
+  </div>
+
+  <div class="card">
+    <div class="cardhead"><b>Details</b><button class="link" onclick="openCustomerForm('${id}')">Edit</button></div>
+    <div class="kv">
+      <div>Type</div><div>${esc(c['Type'])||'—'}</div>
+      <div>Temperature</div><div>${esc(c['Temperature'])||'—'}</div>
+      <div>Status</div><div>${esc(c['Status'])||'—'}</div>
+      <div>Priority</div><div>${esc(c['Priority'])||'—'}</div>
+      <div>Requirement</div><div>${esc(reqSummary(c))||'—'}</div>
+      ${c['Min Area']||c['Max Area'] ? `<div>Area</div><div>${esc(c['Min Area']||'?')} – ${esc(c['Max Area']||'?')} ${esc(c['Area Unit'])}</div>` : ''}
+      <div>Locality</div><div>${esc(c['Locality'])||'—'}</div>
+      <div>Other details</div><div>${esc(c['Property Details'])||'—'}</div>
+      ${c['Alt Phone'] ? `<div>Alt. mobile</div><div><a href="${telLink(phoneOf({Phone:c['Alt Phone']}))}" style="color:var(--brand2);font-weight:600">${fmtPhone(phoneOf({Phone:c['Alt Phone']}))}</a></div>` : ''}
+      ${c['Email'] ? `<div>Email</div><div style="word-break:break-all">${esc(c['Email'])}</div>` : ''}
+      <div>Source</div><div>${esc(c['Source'])||'—'}${Number(c['Enquiry Count'])>1 ? ' · enquired ' + esc(c['Enquiry Count']) + ' times' : ''}</div>
+      <div>Assigned to</div><div>${esc(c['Assigned To'])||'—'}</div>
+      <div>Total calls</div><div>${esc(c['Total Calls']||0)} (${esc(c['Missed Calls']||0)} missed)</div>
+      <div>Last contact</div><div>${c['Last Contact']?fmtStamp(c['Last Contact'])+' · '+esc(c['Last Contacted By']):'—'}</div>
+    </div>
+  </div>
+
+  ${custPropertyCard(c)}
+
+  <div class="card">
+    <div class="cardhead"><b>Site visits</b><button class="link" onclick="openVisitForm(null,'${id}')">+ Schedule</button></div>
+    ${visits.length ? visits.map(v => `<div class="listline" onclick="openVisitForm('${v['Visit ID']}')" style="cursor:pointer">
+      <div style="display:flex;justify-content:space-between"><b>${fmtDay(v['Visit Date'])}, ${esc(v['Start Time'])}</b><span class="vstatus vs-${esc(String(v['Status']).replace(/\s/g,''))}">${esc(v['Status'])}</span></div>
+      <div class="muted">${esc(v['Property / Location'])} · ${esc(v['Assigned To'])}</div>
+      ${v['Customer Feedback']?`<div style="font-size:13px">💬 ${esc(v['Customer Feedback'])}</div>`:''}</div>`).join('') : '<div class="muted">No visits yet.</div>'}
+  </div>
+
+  <div class="card">
+    <div class="cardhead"><b>Calls & recordings</b><button class="link" onclick="openLogCall('${id}')">+ Log call</button></div>
+    ${calls.length ? calls.map(k => `<div class="listline"><div class="callrow" style="cursor:default">${callIcon(k['Direction'])}
+      <div class="grow"><b style="font-size:14px">${esc(k['Direction'])} · ${fmtDur(k['Duration (sec)'])}</b>
+      <div class="muted">${fmtStamp(k['Timestamp'])} · ${esc(k['Employee'])}</div>
+      ${k['Call Notes']?`<div style="font-size:13px;margin-top:2px">📝 ${esc(k['Call Notes'])}</div>`:''}</div></div>
+      <div class="actions">
+        ${k['Recording'] ? `<a class="abtn green" href="${esc(k['Recording'])}" target="_blank">${I.play}Play recording</a>`
+          : `<button class="abtn" onclick="pickRecording('${k['Call ID']}')">${I.mic}Attach recording</button>`}
+        <button class="abtn" onclick="editCallNote('${k['Call ID']}')">${I.note}${k['Call Notes']?'Edit note':'Add note'}</button>
+      </div></div>`).join('') : '<div class="muted">No calls logged yet.</div>'}
+  </div>
+  ${isAdmin() ? `<button class="btn danger" onclick="deleteCustomer('${id}')">Delete lead</button>` : ''}`;
+}
+
+async function addNote(id){
+  const t = $('#noteIn').value.trim(); if (!t) return toast('Type a note first', true);
+  D = await api('api_addNote', id, t); refreshSheets(); toast('Note added');
+}
+async function quickFollow(id, days){
+  const c = custById(id);
+  const res = await api('api_saveCustomer', Object.assign({}, c, { 'Next Follow-up': addDays(D.today, days) }));
+  D = res.data; refreshSheets(); toast('Follow-up moved to ' + fmtDay(addDays(D.today, days)));
+}
+async function deleteCustomer(id){
+  if (!(await askConfirm('Delete this lead permanently? Their call history stays in the sheet.', 'Delete', true))) return;
+  D = await api('api_deleteCustomer', id); closeAllSheets(); toast('Lead deleted');
+}
+
+/* After tapping Call on iPhone, offer to log it when user comes back */
+function afterCall(id){
+  if (!IS_IOS) return;
+  pendingCallLog = { id, at: Date.now() };
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && pendingCallLog && Date.now() - pendingCallLog.at > 4000) {
+    const id = pendingCallLog.id; pendingCallLog = null;
+    setTimeout(async () => { if (await askConfirm('Log this call and add a note?', 'Log call')) openLogCall(id, 'Outgoing'); }, 400);
+  }
+});
+
+/* ======================= CUSTOMER FORM ======================= */
+let FORM_LABELS = [];
+function openCustomerForm(id){
+  const c = id ? custById(id) : { 'Status': 'New', 'Temperature': 'Warm', 'Type': '' , 'Source': '' };
+  FORM_LABELS = labelsOf(c);
+  openSheet(id ? 'Edit lead' : 'Add new lead', () => customerFormHtml(c, id));
+}
+function singleChips(id, arr, val){
+  return `<div class="pickchips single" id="${id}">${arr.map(x => `<button type="button" class="pick ${x===val?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+}
+function chipVal(id){ const b = document.querySelector('#'+id+' .pick.on'); return b ? b.dataset.v : ''; }
+function priceField(id, label, val){
+  return `<div class="field"><label>${label}</label><input id="${id}" inputmode="numeric" value="${val ? esc(val) : ''}" placeholder="e.g. 8500000" oninput="inrHint(this)">
+    <div class="hint" id="${id}_h">${val ? '₹ ' + inr(val) : 'Type full amount — shows as Lakh / Crore'}</div></div>`;
+}
+function inrHint(el){ const n = Number(String(el.value).replace(/[^0-9.]/g,'')); const h = $('#'+el.id+'_h'); if (h) h.textContent = n ? '₹ ' + inr(n) : 'Type full amount — shows as Lakh / Crore'; }
+function customerFormHtml(c, id){
+  const L = D.lists;
+  const opt = (arr, val, ph) => `<option value="">${ph||'Select'}</option>` + arr.map(x => `<option ${x===val?'selected':''}>${esc(x)}</option>`).join('');
+  const allLabels = Array.from(new Set(D.labels.concat(FORM_LABELS)));
+  return `
+  <div class="fsec"><div class="fsec-h">Basic information</div>
+  <div class="field"><label>Full name *</label><input id="f_name" value="${esc(c['Name']||'')}" placeholder="Customer name"></div>
+  <div class="row2">
+    <div class="field"><label>Mobile *</label><input id="f_phone" type="tel" inputmode="numeric" value="${esc(phoneOf(c))}" placeholder="10-digit mobile"></div>
+    <div class="field"><label>Alternate mobile</label><input id="f_alt" type="tel" inputmode="numeric" value="${esc(String(c['Alt Phone']||'').replace(/\D/g,'').slice(-10))}" placeholder="Optional"></div>
+  </div>
+  <div class="field"><label>Email</label><input id="f_email" type="email" value="${esc(c['Email']||'')}" placeholder="Optional"></div>
+  <div class="field"><label>Customer type</label><div class="seg" id="f_type" style="flex-wrap:wrap">${L.types.slice(0,4).map(t => `<button type="button" class="${c['Type']===t?'on':''}" data-v="${t}">${t}</button>`).join('')}</div>
+    <select id="f_type2" style="margin-top:8px">${opt(L.types.slice(4), L.types.slice(0,4).includes(c['Type']) ? '' : c['Type'], 'Other type…')}</select></div>
+  <div class="field"><label>Priority</label><div class="seg" id="f_prio">${L.priorities.map(t => `<button type="button" class="${t==='High'?'Missed':''} ${(c['Priority']||'Medium')===t?'on':''}" data-v="${t}">${t}</button>`).join('')}</div></div>
+  <div class="field"><label>Lead temperature</label><div class="seg" id="f_temp">${L.temps.map(t => `<button type="button" class="${t} ${c['Temperature']===t?'on':''}" data-v="${t}">${t==='Hot'?'🔥 ':t==='Cold'?'❄️ ':''}${t}</button>`).join('')}</div></div>
+  <div class="row2">
+    <div class="field"><label>Source</label><select id="f_source">${opt(L.sources, c['Source'])}</select></div>
+    <div class="field"><label>Status</label><select id="f_status">${opt(L.statuses, c['Status'] || 'New')}</select></div>
+  </div>
+  ${isAdmin() ? `<div class="field"><label>Assign staff</label><select id="f_assign">${opt(D.employees, c['Assigned To'] || D.me.name)}</select></div>` : ''}
+  </div>
+
+  <div class="fsec"><div class="fsec-h">Requirement</div>
+  <div class="field"><label>Looking to</label><div class="seg" id="f_req">${L.requirements.map(t => `<button type="button" class="${c['Requirement']===t?'on':''}" data-v="${t}">${t}</button>`).join('')}</div></div>
+  <div class="row2">
+    <div class="field"><label>Property type</label><select id="f_cat">${opt(L.categories, c['Property Category'])}</select></div>
+    <div class="field"><label>Specific type</label><select id="f_sub">${opt(L.subtypes, c['Property Subtype'])}</select></div>
+  </div>
+  <div class="field"><label>BHK</label>${singleChips('f_bhk', L.bhks, c['BHK'])}</div>
+  <div class="row2">${priceField('f_minp', 'Min price (₹)', c['Min Price'])}${priceField('f_maxp', 'Max price (₹)', c['Max Price'])}</div>
+  <div class="row3">
+    <div class="field"><label>Min area</label><input id="f_mina" inputmode="numeric" value="${esc(c['Min Area']||'')}" placeholder="1200"></div>
+    <div class="field"><label>Max area</label><input id="f_maxa" inputmode="numeric" value="${esc(c['Max Area']||'')}" placeholder="1500"></div>
+    <div class="field"><label>Unit</label><select id="f_unit">${L.areaUnits.map(u => `<option ${(c['Area Unit']||'Sq Ft')===u?'selected':''}>${u}</option>`).join('')}</select></div>
+  </div>
+  <div class="field"><label>Preferred locality</label><input id="f_loc" value="${esc(c['Locality']||'')}" placeholder="e.g. Saravanampatti"></div>
+  <div class="field"><label>Other details</label><textarea id="f_prop" placeholder="e.g. East facing, near school, needs car parking">${esc(c['Property Details']||'')}</textarea></div>
+  </div>
+
+  <div class="fsec"><div class="fsec-h">Labels</div>
+    <div class="pickchips" id="f_labels">${allLabels.map(l => `<button type="button" class="pick ${FORM_LABELS.includes(l)?'on':''}" data-v="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+    <div class="addlabel"><input id="f_newlabel" placeholder="New label, e.g. Gated community"><button type="button" class="abtn primary" onclick="addFormLabel()">Add</button></div>
+  </div>
+
+  <div class="fsec"><div class="fsec-h">Follow-up</div>
+  <div class="row2">
+    <div class="field"><label>Next follow-up</label><input id="f_fu" type="date" value="${esc(c['Next Follow-up']||'')}"></div>
+    <div class="field"><label>Task</label><input id="f_task" value="${esc(c['Follow-up Task']||'')}" placeholder="e.g. Call back"></div>
+  </div>
+  ${!id ? `<div class="field"><label>First note</label><textarea id="f_note" placeholder="Anything important about this lead"></textarea></div>` : ''}
+  </div>
+  <button class="btn" onclick="saveCustomer(${id?`'${id}'`:'null'})">${id?'Save changes':'Add lead'}</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.seg button'); if (b && b.parentElement.id) {
+    const was = b.classList.contains('on');
+    b.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    if (!(was && ['f_req'].includes(b.parentElement.id))) b.classList.add('on');
+    if (b.parentElement.id === 'f_type' && $('#f_type2')) $('#f_type2').value = '';
+    if (b.parentElement.id === 'p_for') { const l = $('#p_price_l'); if (l) l.textContent = b.dataset.v === 'Rent' ? 'Monthly rent (₹)' : 'Price (₹)'; }
+  }
+  const s = e.target.closest('.single .pick'); if (s) {
+    const was = s.classList.contains('on');
+    s.parentElement.querySelectorAll('.pick').forEach(x => x.classList.remove('on'));
+    if (!was) s.classList.add('on');
+    return;
+  }
+  const p = e.target.closest('#f_labels .pick'); if (p) {
+    p.classList.toggle('on'); const v = p.dataset.v;
+    FORM_LABELS = p.classList.contains('on') ? FORM_LABELS.concat(v) : FORM_LABELS.filter(x => x !== v);
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'f_type2' && e.target.value) document.querySelectorAll('#f_type button').forEach(x => x.classList.remove('on'));
+});
+function addFormLabel(){
+  const v = $('#f_newlabel').value.trim().replace(/,/g,' '); if (!v) return;
+  if (!FORM_LABELS.includes(v)) FORM_LABELS.push(v);
+  const box = $('#f_labels');
+  if (![...box.querySelectorAll('.pick')].some(x => x.dataset.v === v)) box.insertAdjacentHTML('beforeend', `<button type="button" class="pick on" data-v="${esc(v)}">${esc(v)}</button>`);
+  else [...box.querySelectorAll('.pick')].find(x => x.dataset.v === v).classList.add('on');
+  $('#f_newlabel').value = '';
+}
+function segVal(id){ const b = document.querySelector('#'+id+' button.on'); return b ? b.dataset.v : ''; }
+const numVal = id => String($(id).value).replace(/[^0-9.]/g,'');
+async function saveCustomer(id){
+  const phone = $('#f_phone').value.replace(/\D/g,'').slice(-10);
+  const alt = $('#f_alt').value.replace(/\D/g,'').slice(-10);
+  if (!$('#f_name').value.trim()) return toast('Please enter the name', true);
+  if (phone.length !== 10) return toast('Please enter a 10-digit mobile number', true);
+  if (alt && alt.length !== 10) return toast('Alternate mobile must be 10 digits', true);
+  const minp = Number(numVal('#f_minp'))||0, maxp = Number(numVal('#f_maxp'))||0;
+  if (minp && maxp && minp > maxp) return toast('Min price is more than max price', true);
+  const old = id ? custById(id) : {};
+  const obj = {
+    'Customer ID': id || '',
+    'Name': $('#f_name').value.trim(), 'Phone': phone, 'Alt Phone': alt, 'Email': $('#f_email').value.trim(),
+    'Type': $('#f_type2').value || segVal('f_type'), 'Temperature': segVal('f_temp'), 'Priority': segVal('f_prio') || 'Medium',
+    'Labels': FORM_LABELS.join(', '), 'Status': $('#f_status').value, 'Source': $('#f_source').value,
+    'Requirement': segVal('f_req'), 'Property Category': $('#f_cat').value, 'Property Subtype': $('#f_sub').value,
+    'BHK': chipVal('f_bhk'), 'Min Price': numVal('#f_minp'), 'Max Price': numVal('#f_maxp'),
+    'Min Area': numVal('#f_mina'), 'Max Area': numVal('#f_maxa'), 'Area Unit': $('#f_unit').value,
+    'Locality': $('#f_loc').value.trim(), 'Budget': old['Budget'] || '', 'Property Details': $('#f_prop').value.trim(),
+    'Next Follow-up': $('#f_fu').value, 'Follow-up Task': $('#f_task').value.trim(),
+    'Assigned To': $('#f_assign') ? $('#f_assign').value : '', 'Notes': $('#f_note') ? $('#f_note').value.trim() : ''
+  };
+  const res = await api('api_saveCustomer', obj);
+  D = res.data; SHEETS.pop();
+  if (!id) openSheet('Lead', () => customerDetail(res.id), { headBtn: `<button class="iconbtn" onclick="openCustomerForm('${res.id}')">${I.edit}</button>` });
+  else drawSheets();
+  render(); toast(id ? 'Saved' : 'Lead added');
+}
+
+/* ======================= FOLLOW-UP ======================= */
+function openFollowUp(id, markDone){
+  const c = custById(id);
+  const tasks = ['Call back','Send property details','Arrange site visit','Negotiate price','Collect documents','Share location','Check loan status'];
+  openSheet(markDone ? 'Follow-up done' : 'Set follow-up', () => `
+    ${markDone ? `<div class="card"><b>✔ ${esc(c['Follow-up Task']||'Follow-up')}</b><div class="muted">will be saved in notes. Set the next follow-up below (optional).</div></div>` : ''}
+    <div class="field"><label>${markDone?'Next follow-up date':'Follow-up date'}</label><input id="fu_d" type="date" value="${markDone?'':esc(c['Next Follow-up']||addDays(D.today,1))}"></div>
+    <div class="actions" style="margin:-4px 0 14px">${[['Today',0],['Tomorrow',1],['3 days',3],['1 week',7],['2 weeks',14]].map(([l,n]) => `<button class="abtn" onclick="$('#fu_d').value='${addDays(D.today,n)}'">${l}</button>`).join('')}</div>
+    <div class="field"><label>What to do</label><input id="fu_t" value="${markDone?'':esc(c['Follow-up Task']||'')}" placeholder="e.g. Call back"></div>
+    <div class="pickchips" style="margin:-4px 0 18px">${tasks.map(t => `<button class="pick" onclick="$('#fu_t').value='${t}'">${t}</button>`).join('')}</div>
+    <button class="btn" onclick="saveFollowUp('${id}',${markDone})">${markDone?'Mark done':'Save follow-up'}</button>
+    ${!markDone && c['Next Follow-up'] ? `<button class="btn light" onclick="clearFollowUp('${id}')">Remove follow-up</button>` : ''}`);
+}
+async function saveFollowUp(id, markDone){
+  const d = $('#fu_d').value, t = $('#fu_t').value.trim();
+  if (markDone) { D = await api('api_followUpDone', id, d, t); }
+  else {
+    if (!d) return toast('Choose a date', true);
+    const res = await api('api_saveCustomer', Object.assign({}, custById(id), { 'Next Follow-up': d, 'Follow-up Task': t || 'Follow-up call' }));
+    D = res.data;
+  }
+  closeSheet(); refreshSheets(); toast(markDone ? 'Done ✔' : 'Follow-up set for ' + fmtDay(d));
+}
+async function clearFollowUp(id){
+  const res = await api('api_saveCustomer', Object.assign({}, custById(id), { 'Next Follow-up': '', 'Follow-up Task': '' }));
+  D = res.data; closeSheet(); refreshSheets(); toast('Follow-up removed');
+}
+
+/* ======================= CALL LOG + RECORDINGS ======================= */
+function openLogCall(id, dir){
+  const c = custById(id);
+  openSheet('Log a call', () => `
+    <div class="card"><b>${esc(c['Name'])}</b><div class="muted">${fmtPhone(phoneOf(c))}</div></div>
+    <div class="field"><label>Call type</label><div class="seg" id="lc_dir">${['Outgoing','Incoming','Missed'].map(d => `<button type="button" class="${d} ${(dir||'Outgoing')===d?'on':''}" data-v="${d}">${d}</button>`).join('')}</div></div>
+    <div class="field"><label>Duration (minutes)</label><input id="lc_min" type="number" inputmode="decimal" min="0" step="0.5" placeholder="e.g. 3"></div>
+    <div class="field"><label>What was discussed?</label><textarea id="lc_notes" placeholder="e.g. Wants 2BHK under 60L near Saravanampatti. Call after Sunday."></textarea></div>
+    <div class="field"><label>Call recording (optional)</label><input id="lc_file" type="file" accept="audio/*,.m4a,.mp3,.amr,.aac,.wav,.3gp,.ogg"></div>
+    <button class="btn" onclick="saveLogCall('${id}')">Save call</button>`);
+}
+async function saveLogCall(id){
+  const file = $('#lc_file').files[0];
+  const res = await api('api_logCall', { customerId: id, direction: segVal('lc_dir'), minutes: $('#lc_min').value, notes: $('#lc_notes').value.trim() });
+  D = res.data;
+  if (file) await uploadRecording(res.callId, file);
+  closeSheet(); refreshSheets(); toast('Call saved');
+}
+function pickRecording(callId){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*,.m4a,.mp3,.amr,.aac,.wav,.3gp,.ogg';
+  inp.onchange = async () => { if (inp.files[0]) { await uploadRecording(callId, inp.files[0]); refreshSheets(); } };
+  inp.click();
+}
+function uploadRecording(callId, file){
+  if (file.size > 25 * 1024 * 1024) { toast('Recording is too big (max 25 MB)', true); return Promise.resolve(); }
+  toast('Uploading recording…');
+  return new Promise(resolve => {
+    const r = new FileReader();
+    r.onload = async () => {
+      try { D = await api('api_uploadRecording', callId, file.name, file.type || 'audio/mpeg', String(r.result).split(',')[1]); toast('Recording saved ✔'); }
+      catch(e){}
+      resolve();
+    };
+    r.readAsDataURL(file);
+  });
+}
+function editCallNote(callId){
+  const k = D.calls.find(x => x['Call ID'] === callId);
+  openSheet('Call note', () => `
+    <div class="card"><b>${esc(k['Customer Name (CRM)'])}</b><div class="muted">${esc(k['Direction'])} · ${fmtStamp(k['Timestamp'])}</div></div>
+    <div class="field"><label>What was discussed?</label><textarea id="cn_t">${esc(k['Call Notes']||'')}</textarea></div>
+    <button class="btn" onclick="saveCallNote('${callId}')">Save note</button>`);
+}
+async function saveCallNote(callId){
+  D = await api('api_updateCallNotes', callId, $('#cn_t').value.trim()); closeSheet(); refreshSheets(); toast('Saved');
+}
+
+/* ======================= SITE VISIT FORM ======================= */
+let VISIT_PROP = null;
+function openVisitForm(visitId, custId, status, propId){
+  const v = visitId ? D.visits.find(x => x['Visit ID'] === visitId) : null;
+  VISIT_PROP = propId ? propById(propId) : null;
+  const c = custById(custId || (v && v['Customer ID']));
+  if (v && status) v._status = status;
+  openSheet(v ? (status === 'Done' ? 'Complete site visit' : 'Edit site visit') : 'New site visit', () => visitFormHtml(v, c, status),
+    { onMount: () => { if (status === 'Done' && $('#v_fb')) $('#v_fb').focus(); } });
+}
+function visitFormHtml(v, c, status){
+  const L = D.lists;
+  const opt = (arr, val) => arr.map(x => `<option ${String(x)===String(val)?'selected':''}>${esc(x)}</option>`).join('');
+  const custs = D.customers.slice().sort((a,b) => String(a['Name']).localeCompare(String(b['Name'])));
+  const VP = VISIT_PROP;
+  const place = v ? v['Property / Location'] : VP ? [VP['Title'], VP['Locality']].filter(Boolean).join(', ') : c ? [c['Property Details'], c['Locality']].filter(Boolean).join(', ') : '';
+  return `
+  <div class="field"><label>Customer *</label>
+    ${c && !v ? `<div class="card" style="margin:0"><b>${esc(c['Name'])}</b><div class="muted">${fmtPhone(phoneOf(c))}</div><input type="hidden" id="v_cust" value="${c['Customer ID']}"></div>`
+     : v ? `<div class="card" style="margin:0"><b>${esc(v['Customer Name'])}</b><div class="muted">${fmtPhone(phoneOf(v))}</div><input type="hidden" id="v_cust" value="${v['Customer ID']}"></div>`
+     : `<select id="v_cust"><option value="">Choose customer</option>${custs.map(x => `<option value="${x['Customer ID']}">${esc(x['Name'])} · ${fmtPhone(phoneOf(x))}</option>`).join('')}</select>`}
+  </div>
+  <div class="row2">
+    <div class="field"><label>Date *</label><input id="v_date" type="date" value="${esc(v ? v['Visit Date'] : addDays(D.today,1))}"></div>
+    <div class="field"><label>Time *</label><select id="v_time">${opt(L.timeSlots, v ? v['Start Time'] : '11:00 AM')}</select></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label>Duration (min)</label><select id="v_dur">${opt([30,45,60,90,120], v ? v['Duration (min)'] : 60)}</select></div>
+    ${isAdmin() ? `<div class="field"><label>Assign to</label><select id="v_emp">${opt(D.employees, v ? v['Assigned To'] : (c && c['Assigned To']) || D.me.name)}</select></div>` : '<div></div>'}
+  </div>
+  <div class="field"><label>Property / location</label><input id="v_place" value="${esc(place)}" placeholder="e.g. 3BHK villa, Saravanampatti"></div>
+  <div class="field"><label>Google Maps link (optional)</label><input id="v_map" value="${esc(v ? v['Google Maps Link'] : VP ? VP['Google Maps Link'] || '' : '')}" placeholder="Paste the location link"></div>
+  ${v ? `<div class="field"><label>Status</label><select id="v_status">${opt(L.visitStatuses, status || v['Status'])}</select></div>
+         <div class="field"><label>Customer feedback</label><textarea id="v_fb" placeholder="e.g. Liked the property, wants price reduced by 3L">${esc(v['Customer Feedback']||'')}</textarea></div>` : ''}
+  <div class="muted" style="margin:-4px 2px 14px">📅 Saved to Google Calendar. ${isAdmin() ? 'The employee gets an invite with reminders 1 hour and 15 minutes before.' : 'You get reminders 1 hour and 15 minutes before.'}</div>
+  <button class="btn" onclick="saveVisit(${v ? `'${v['Visit ID']}'` : 'null'})">${v ? 'Save visit' : 'Schedule visit'}</button>`;
+}
+async function saveVisit(visitId){
+  const cid = $('#v_cust').value; if (!cid) return toast('Choose a customer', true);
+  const obj = {
+    'Visit ID': visitId || '', 'Customer ID': cid, 'Visit Date': $('#v_date').value, 'Start Time': $('#v_time').value,
+    'Duration (min)': $('#v_dur').value, 'Assigned To': $('#v_emp') ? $('#v_emp').value : '',
+    'Property / Location': $('#v_place').value.trim(), 'Google Maps Link': $('#v_map').value.trim(),
+    'Status': $('#v_status') ? $('#v_status').value : 'Scheduled', 'Customer Feedback': $('#v_fb') ? $('#v_fb').value.trim() : ''
+  };
+  if (!obj['Visit Date']) return toast('Choose a date', true);
+  D = await api('api_saveVisit', obj);
+  closeSheet(); refreshSheets(); toast(visitId ? 'Visit updated' : 'Visit scheduled 📅');
+}
+
+/* ======================= WHATSAPP ======================= */
+function waTemplates(c){
+  const me = D.me.name, app = D.appName, n = String(c['Name']||'').split(' ')[0], loc = c['Locality'] || 'your preferred area';
+  const nextV = D.visits.filter(v => v['Customer ID'] === c['Customer ID'] && v['Status'] === 'Scheduled' && v['Visit Date'] >= D.today)
+                 .sort((a,b) => a['Visit Date'].localeCompare(b['Visit Date']))[0];
+  const t = [
+    ['Follow-up', `Hello ${n}, this is ${me} from ${app}. Just following up on our discussion. Is this a good time to talk?`],
+    ['Seller', `Hello ${n}, this is ${me} from ${app}. We have genuine buyers looking for properties in ${loc}. Can we discuss listing your property?`],
+    ['New property', `Hello ${n}, a new property matching your requirement is available in ${loc}. Shall I share the details and photos?`],
+    ['After visit', `Thank you ${n} for visiting the property today. Please let me know your thoughts. Happy to answer any questions.`],
+    ['Documents', `Hello ${n}, kindly share the property documents (sale deed, EC, patta, tax receipt) so we can proceed.`]
+  ];
+  if (nextV) t.unshift(['Visit reminder', `Hello ${n}, reminder: your site visit for ${nextV['Property / Location']||'the property'} is ${msgDay(nextV['Visit Date'])} at ${nextV['Start Time']}. ${nextV['Assigned To']} from ${app} will meet you there.${nextV['Google Maps Link'] ? ' Location: ' + nextV['Google Maps Link'] : ''}`]);
+  return t;
+}
+function openWhatsApp(id){
+  const c = custById(id), T = waTemplates(c);
+  openSheet('WhatsApp ' + String(c['Name']).split(' ')[0], () => `
+    <div class="field"><label>Choose a message</label><div class="pickchips">${T.map((t,i) => `<button class="pick" onclick="$('#wa_msg').value=WA_T[${i}][1]">${t[0]}</button>`).join('')}</div></div>
+    <div class="field"><label>Message (you can edit)</label><textarea id="wa_msg" style="min-height:140px">${esc(T[0][1])}</textarea></div>
+    <a class="btn" style="display:block;text-align:center;background:var(--wa)" href="#" onclick="this.href=waLink('${phoneOf(c)}',$('#wa_msg').value)" target="_blank">Open in WhatsApp</a>`);
+  window.WA_T = T;
+}
+function visitWhatsApp(visitId){
+  const v = D.visits.find(x => x['Visit ID'] === visitId);
+  const msg = `Hello ${v['Customer Name']}, your site visit for ${v['Property / Location']||'the property'} is confirmed ${msgDay(v['Visit Date'])} at ${v['Start Time']}. ${v['Assigned To']} from ${D.appName} will meet you there.${v['Google Maps Link'] ? ' Location: ' + v['Google Maps Link'] : ''}`;
+  window.open(waLink(phoneOf(v), msg), '_blank');
+}
+
+/* ======================= START ======================= */
+window.addEventListener('popstate', () => { if (SHEETS.length) closeSheet(); });
+if (KEY) load(); else renderLogin();
+</script>
+</body>
+</html>
